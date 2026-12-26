@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Пульс — трекер привычек</title>
+  <meta name="description" content="Лёгкий трекер привычек без регистрации. Данные хранятся локально в браузере.">
+  <meta name="theme-color" content="#000000">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%23000000'/><path d='M12 34h10l6-14 8 26 6-16 4 4h6' fill='none' stroke='%23a855f7' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#top">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg>
+        </span>
+        <span class="brand-name">Пульс</span>
+      </a>
+
+      <div class="date-nav" role="group" aria-label="Выбор даты">
+        <button id="prevDayBtn" class="icon-btn" type="button" title="Вчера / предыдущий день" aria-label="Предыдущий день">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+        </button>
+        <button id="todayBtn" class="date-pill" type="button" title="Перейти на сегодня">Сегодня</button>
+        <label class="date-picker-wrap" title="Выбрать дату">
+          <input id="dateInput" type="date" aria-label="Выбрать дату">
+          <span id="dateLabel" class="date-label">—</span>
+        </label>
+        <button id="nextDayBtn" class="icon-btn" type="button" title="Следующий день" aria-label="Следующий день">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+        </button>
+      </div>
+
+      <div class="top-actions">
+        <div class="menu-wrap">
+          <button id="settingsBtn" class="btn ghost" type="button" aria-haspopup="true" aria-expanded="false">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.79 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+            <span class="btn-label">Настройки</span>
+          </button>
+          <div id="settingsPop" class="popover" hidden>
+            <button id="exportBtn" class="pop-item" type="button">Экспорт в JSON</button>
+            <button id="importBtn" class="pop-item" type="button">Импорт из JSON</button>
+            <input id="importFile" type="file" accept=".json,application/json" hidden>
+            <hr class="pop-sep">
+            <button id="resetAllBtn" class="pop-item danger" type="button">Сбросить всё…</button>
+          </div>
+        </div>
+        <button id="addHabitBtn" class="btn primary" type="button">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+          <span>Привычка</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top" class="container">
+    <section class="metrics" aria-label="Сводка прогресса">
+      <article class="metric-card">
+        <div class="metric-text">
+          <span class="metric-label">Прогресс дня</span>
+          <strong id="dayDoneVal" class="metric-val">0 из 0</strong>
+          <span id="dayDoneSub" class="metric-sub">Нет запланированных</span>
+        </div>
+        <div class="ring-wrap" aria-hidden="true">
+          <svg class="ring" viewBox="0 0 48 48">
+            <circle class="ring-bg" cx="24" cy="24" r="20"/>
+            <circle id="dayRing" class="ring-fg" cx="24" cy="24" r="20"/>
+          </svg>
+          <span id="dayPct" class="ring-pct">0%</span>
+        </div>
+      </article>
+
+      <article class="metric-card">
+        <div class="metric-text">
+          <span class="metric-label">За последние 7 дней</span>
+          <strong id="weekPctVal" class="metric-val">0%</strong>
+          <span id="weekPctSub" class="metric-sub">Выполнено 0 из 0</span>
+        </div>
+        <div class="bar-mini-track" aria-hidden="true">
+          <div id="weekBar" class="bar-mini-fill"></div>
+        </div>
+      </article>
+
+      <article class="metric-card">
+        <div class="metric-text">
+          <span class="metric-label">Лучшая активная серия</span>
+          <strong id="bestStreakVal" class="metric-val">0 дн.</strong>
+          <span id="bestStreakSub" class="metric-sub">Начните сегодня</span>
+        </div>
+        <span class="streak-badge" aria-hidden="true">🔥</span>
+      </article>
+    </section>
+
+    <section class="panel" aria-labelledby="habitsHeading">
+      <header class="panel-head">
+        <div>
+          <h1 id="habitsHeading">Привычки на <span id="listDateTitle">сегодня</span></h1>
+          <p id="listSub" class="panel-sub">Нажмите на привычку, чтобы отметить выполнение</p>
+        </div>
+        <label class="toggle-chip">
+          <input id="showAllToggle" type="checkbox">
+          <span>Показать все дни</span>
+        </label>
+      </header>
+
+      <div id="habitList" class="habit-list"></div>
+
+      <div id="emptyHabits" class="empty-state" hidden>
+        <p id="emptyText">Пока нет привычек на этот день</p>
+        <button id="emptyAddBtn" class="btn primary" type="button">＋ Добавить первую привычку</button>
+      </div>
+    </section>
+
+    <section class="panel analytics-panel" aria-label="Аналитика и архив">
+      <header class="panel-head">
+        <div class="tabs" role="tablist">
+          <button class="tab-btn active" data-tab="heatmap" role="tab" aria-selected="true">Теплокарта · 90 дней</button>
+          <button class="tab-btn" data-tab="archive" role="tab" aria-selected="false">Архив <span id="archiveCount" class="badge">0</span></button>
+        </div>
+        <div id="heatmapLegend" class="heatmap-legend">
+          <span>Меньше</span>
+          <i class="hm-cell l0"></i>
+          <i class="hm-cell l1"></i>
+          <i class="hm-cell l2"></i>
+          <i class="hm-cell l3"></i>
+          <i class="hm-cell l4"></i>
+          <span>Больше</span>
+        </div>
+      </header>
+
+      <div id="tabHeatmap" class="tab-body">
+        <div id="heatmapGrid" class="heatmap-grid" role="grid" aria-label="Активность за 90 дней"></div>
+        <p id="heatmapHint" class="heatmap-hint">Наведите на день, чтобы увидеть статистику, или нажмите для перехода к дате</p>
+      </div>
+
+      <div id="tabArchive" class="tab-body" hidden>
+        <div id="archiveList" class="archive-list"></div>
+        <p id="archiveEmpty" class="empty-sub" hidden>Архив пуст — завершённые или отложенные привычки появятся здесь.</p>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="habitDialog">
+    <form id="habitForm" class="dlg" novalidate>
+      <header class="dlg-head">
+        <h2 id="dlgTitle">Новая привычка</h2>
+        <button id="dlgClose" class="icon-btn" type="button" aria-label="Закрыть">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </header>
+
+      <label class="field">
+        <span>Название</span>
+        <input id="fTitle" type="text" maxlength="60" placeholder="Например: Чтение 20 минут" required>
+      </label>
+
+      <div class="field">
+        <span>Цвет метки</span>
+        <div id="colorPicker" class="color-picker"></div>
+      </div>
+
+      <div class="field">
+        <div class="field-row-head">
+          <span>Частота</span>
+          <button id="everyDayBtn" class="link-btn" type="button">Каждый день</button>
+        </div>
+        <div id="daysPicker" class="days-picker"></div>
+      </div>
+
+      <label class="field">
+        <span>Цель (дней подряд)</span>
+        <input id="fGoal" type="number" min="1" max="365" value="21">
+      </label>
+
+      <p id="fError" class="form-err" hidden></p>
+
+      <footer class="dlg-foot">
+        <button id="dlgCancel" class="btn ghost" type="button">Отмена</button>
+        <button id="dlgSubmit" class="btn primary" type="submit">Создать</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <dialog id="confirmDialog">
+    <div class="dlg confirm-dlg">
+      <h2 id="confirmTitle">Подтвердите</h2>
+      <p id="confirmText" class="confirm-text"></p>
+      <footer class="dlg-foot">
+        <button id="confirmCancel" class="btn ghost" type="button">Отмена</button>
+        <button id="confirmOk" class="btn danger-solid" type="button">Удалить</button>
+      </footer>
+    </div>
+  </dialog>
+
+  <div id="toasts" class="toasts" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>
